@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Altias — 极简高速的个人入口页，直达 home / oss / api 等子站点。">
+    <title>Altias · altias.top</title>
+    <link rel="icon" href="./favicon-ellari.png" type="image/svg+xml">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.fluid.classless.pink.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
+    <script>const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t;</script>
+    <script src="./htmx.min.js" defer></script>
+    <style>
+        :root {
+            --pico-font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            --mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+            --dot-color: color-mix(in srgb, var(--pico-muted-color) 16%, transparent);
+            --glow-pink: color-mix(in srgb, var(--pico-primary) 12%, transparent);
+            --glow-navy: rgba(0, 38, 83, 0.09);
+        }
+
+        body {
+            min-height: 100dvh;
+            margin: 0;
+            padding: clamp(1.5rem, 5vw, 3.5rem) 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-image:
+                radial-gradient(circle at 12% 10%, var(--glow-pink), transparent 42%),
+                radial-gradient(circle at 88% 12%, var(--glow-navy), transparent 38%),
+                radial-gradient(var(--dot-color) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 24px 24px;
+        }
+
+        main {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* 顶部状态条 */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--pico-muted-color);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            border: 1px solid var(--pico-muted-border-color);
+            background: var(--pico-card-background-color);
+        }
+
+        .pulse {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--pico-primary);
+            box-shadow: 0 0 0 0 color-mix(in srgb, var(--pico-primary) 60%, transparent);
+            animation: pulse 2.2s infinite;
+        }
+
+        .theme-btn {
+            all: unset;
+            cursor: pointer;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid var(--pico-muted-border-color);
+            background: var(--pico-card-background-color);
+            color: inherit;
+            transition: border-color .2s, color .2s, transform .2s;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--pico-primary);
+            color: var(--pico-primary);
+            transform: translateY(-1px);
+        }
+
+        /* 头部 */
+        #headBox {
+            display: flex;
+            gap: 1.25rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #headBox h1 {
+            margin: 0 0 0.35rem;
+            font-size: clamp(1.9rem, 5vw, 2.75rem);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        #headBox h1 span {
+            color: var(--pico-primary);
+        }
+
+        #headBox p {
+            margin: 0;
+            color: var(--pico-muted-color);
+            font-size: 0.98rem;
+        }
+
+        .flag {
+            flex-shrink: 0;
+            height: 4rem;
+            width: auto;
+            border-radius: 0.55rem;
+            box-shadow: 0 6px 18px rgba(0, 38, 83, 0.22);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .flag:hover {
+            transform: rotate(-2deg) scale(1.04);
+            box-shadow: 0 10px 24px rgba(206, 17, 39, 0.22);
+        }
+
+        hr {
+            margin: 1.6rem 0;
+            opacity: 0.55;
+        }
+
+        /* 节点网格 */
+        .grid-nodes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .node {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            padding: 1.05rem 1.15rem;
+            border-radius: 0.85rem;
+            border: 1px solid var(--pico-muted-border-color);
+            background: var(--pico-card-background-color);
+            text-decoration: none;
+            color: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .node:hover {
+            transform: translateY(-3px);
+            border-color: var(--pico-primary);
+            box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--pico-primary) 45%, transparent);
+        }
+
+        .node-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .node-host {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            color: var(--pico-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .node-arrow {
+            font-family: var(--mono);
+            font-size: 0.9rem;
+            color: var(--pico-muted-color);
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .node:hover .node-arrow {
+            transform: translate(3px, -3px);
+            color: var(--pico-primary);
+        }
+
+        .node-title {
+            font-weight: 700;
+            font-size: 1.08rem;
+            margin-top: 0.1rem;
+        }
+
+        .node-desc {
+            font-size: 0.86rem;
+            color: var(--pico-muted-color);
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .node.dim {
+            border-style: dashed;
+            opacity: 0.82;
+        }
+
+        .node.dim:hover {
+            opacity: 1;
+        }
+
+        /* 碎碎念条 */
+        .note {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+            padding: 0.7rem 1rem;
+            border-radius: 0.65rem;
+            border: 1px solid var(--pico-muted-border-color);
+            background: color-mix(in srgb, var(--pico-card-background-color) 70%, transparent);
+            font-size: 0.86rem;
+            color: var(--pico-muted-color);
+        }
+
+        .note code {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            padding: 0.12rem 0.4rem;
+        }
+
+        /* 页脚 */
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            color: var(--pico-muted-color);
+            padding: 0;
+        }
+
+        /* 入场微动效 */
+        .fade {
+            animation: rise 0.45s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .fade-2 {
+            animation-delay: 0.07s;
+        }
+
+        .fade-3 {
+            animation-delay: 0.14s;
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 color-mix(in srgb, var(--pico-primary) 55%, transparent);
+            }
+
+            70% {
+                box-shadow: 0 0 0 7px transparent;
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 transparent;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .fade,
+            .pulse {
+                animation: none;
+            }
+
+            .node,
+            .flag,
+            .node-arrow {
+                transition: none;
+            }
+        }
+
+        @media (max-width: 520px) {
+            #headBox {
+                align-items: flex-start;
+            }
+
+            .flag {
+                height: 3.1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="topbar fade">
+            <span class="badge"><span class="pulse"></span>altias.top</span>
+            <button class="theme-btn" id="themeBtn" type="button" aria-label="切换明暗主题">◐ theme</button>
+        </div>
+
+        <header id="headBox" class="fade">
+            <div>
+                <h1>Altias<span>.</span></h1>
+                <p>✦ 某种奇异搞笑的入口页 @ HTMX + Pico CSS</p>
+            </div>
+            <img class="flag" src="./fflag.svg" alt="Altias Flag" width="96" height="64">
+        </header>
+
+        <hr>
+
+        <section class="grid-nodes fade fade-2" aria-label="子站点导航">
+            <a class="node" href="https://home.altias.top/">
+                <div class="node-head">
+                    <span class="node-host">home.altias.top</span>
+                    <span class="node-arrow">↗</span>
+                </div>
+                <span class="node-title">主站 · Home</span>
+                <p class="node-desc">全是Gemini写的</p>
+            </a>
+
+            <a class="node" href="https://oss.altias.top/">
+                <div class="node-head">
+                    <span class="node-host">oss.altias.top</span>
+                    <span class="node-arrow">↗</span>
+                </div>
+                <span class="node-title">存储 · OSS</span>
+                <p class="node-desc">光有个桶不会用</p>
+            </a>
+
+            <a class="node dim" href="https://api.altias.top/">
+                <div class="node-head">
+                    <span class="node-host">api.altias.top</span>
+                    <span class="node-arrow">↗</span>
+                </div>
+                <span class="node-title">接口 · API</span>
+                <p class="node-desc">太贵了被我关了</p>
+            </a>
+
+            <a class="node dim" href="./htmx_test.html">
+                <div class="node-head">
+                    <span class="node-host">./htmx_test.html</span>
+                    <span class="node-arrow">→</span>
+                </div>
+                <span class="node-title">原始试验场</span>
+                <p class="node-desc">就一占位符</p>
+            </a>
+        </section>
+
+        <div class="note fade fade-3">
+            <span>你说得对，这非常简陋——哦对了，我故意的。</span>
+            <code>c'est tres bien!</code>
+        </div>
+
+        <hr>
+
+        <footer class="fade fade-3">
+            <span>GitHub Pages · HTMX + Pico</span>
+            <span>by EllAri @ 2026</span>
+        </footer>
+    </main>
+
+    <script>
+        (() => {
+            const root = document.documentElement;
+            document.getElementById('themeBtn').addEventListener('click', () => {
+                const isDark = root.dataset.theme === 'dark' ||
+                    (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+                const next = isDark ? 'light' : 'dark';
+                root.dataset.theme = next;
+                localStorage.setItem('theme', next);
+            });
+        })();
+    </script>
+</body>
+
+</html>
