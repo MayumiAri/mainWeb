@@ -101,7 +101,11 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border
    const version=document.createElement('small');version.textContent='v'+release.version+' · build '+release.build;
    const notes=document.createElement('p');notes.textContent=release.notes;
    const link=document.createElement('a');link.className='button';link.href=url.href;link.textContent='下载 ↓';
-   card.append(version,name,notes,link);list.append(card);
+   card.append(version,name,notes);
+   if(key==='android-arm64'){
+    const warning=document.createElement('p');warning.style.marginTop='12px';warning.textContent='Android 旧测试版使用不同签名：请先导出并验证培养皿存档及基因组，再卸载旧版、安装正式版。';card.append(warning);
+   }
+   card.append(link);list.append(card);
   }
   if(list.children.length){list.hidden=false;status.textContent='选择适合设备的版本。'}
  }catch{list.replaceChildren();list.hidden=true;status.textContent='暂时无法读取更新信息，请稍后再试。'}
