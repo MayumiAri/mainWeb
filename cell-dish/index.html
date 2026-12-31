@@ -76,7 +76,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border
 <article class="card"><small>03 / WORKSPACE</small><h3>为创作设计的交互</h3><p>按住滑动选择工具，快捷操作、基因库与模式编辑器为同一个创作流程服务。</p></article>
 </div></section>
 <section id="downloads"><p class="eyebrow">Stable channel</p><h2>下载与更新</h2><p id="release-status" class="status" role="status" aria-live="polite">暂未发布可下载的安装包。</p><div id="releases" class="release-list" hidden></div>
-<p class="meta">更新配置：<a href="./stable.json">stable.json</a> · Windows / Android · 发布后在此提供下载信息。</p></section>
+<p class="meta">更新配置：<a href="https://updates.altias.top/cell-dish/stable.json">stable.json</a> · Windows / Android · 发布后在此提供下载信息。</p></section>
 </main>
 <footer><span>Cell Dish · Altias</span><span>独立重写项目，灵感来自 Cell Lab。</span></footer>
 </div>
@@ -85,7 +85,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border
  const status=document.getElementById('release-status'),list=document.getElementById('releases');
  const platforms={'windows-x64':'Windows · x64','android-arm64':'Android · ARM64'};
  try{
-  const response=await fetch('./stable.json',{cache:'no-cache'});
+  const response=await fetch('https://updates.altias.top/cell-dish/stable.json',{cache:'no-cache'});
   if(!response.ok)throw Error('HTTP '+response.status);
   const raw=await response.text();
   if(new TextEncoder().encode(raw).length>65536)throw Error('oversize');
